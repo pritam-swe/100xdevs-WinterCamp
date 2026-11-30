@@ -17,7 +17,7 @@ import {
 // 3. Write the agent loop
 
 /// 1. streaming, 2. web_search, 3. create_sub_agent (depth - 4) --> TODO
-/// cintext eng
+/// context eng
 
 const bashExecute = async (command: string) => {
   console.log("running command " + command);
@@ -111,7 +111,7 @@ while (1) {
     },
   });
 
-  const toolcalls = response.output.filter((x) => x.type === "function_call");
+  const toolcalls = response.output.filter((x: ResponseOutputText) => x.type === "function_call");
 
   if (toolcalls.length === 0) {
     if (!("output" in response)) {
@@ -122,12 +122,12 @@ while (1) {
       .reverse()
       .find((item) => item.type === "message");
     console.log(
-      finalMessage?.content.find((part) => part.type === "output_text")?.text,
+      finalMessage?.content.find((part:responseOutputTextFromJSON) => part.type === "output_text")?.text,
     );
     break;
   }
 
-  inputs.push(...response.output.map((x) => x));
+  inputs.push(...response.output.map((x:ResponseOutputText) => x));
 
   for (const toolcall of toolcalls) {
     if (toolcall.name != "bash") {
